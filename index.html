@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Face Symmetry Analyzer - Analyze your facial symmetry using AI and get personalized exercises">
+    <meta name="keywords" content="face symmetry, facial analysis, MediaPipe, facial exercises, face yoga">
+    <title>Face Symmetry Analyzer - AI-Powered Facial Analysis</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Medical Disclaimer Modal -->
+    <div id="disclaimerModal" class="modal">
+        <div class="modal-content">
+            <h2>⚕️ Medical Disclaimer</h2>
+            <p>This application is designed for informational and fitness purposes only. It is not a medical diagnostic tool and should not be used as a substitute for professional medical advice, diagnosis, or treatment.</p>
+            <p>If you notice significant facial asymmetry or have concerns about your facial structure, please consult with a qualified healthcare professional.</p>
+            <button id="acceptDisclaimer" class="btn-primary">I Understand</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1 class="logo">
+                <span class="logo-icon">✨</span>
+                Face Symmetry Analyzer
+            </h1>
+            <p class="tagline">AI-Powered Facial Analysis & Corrective Exercises</p>
+        </header>
+
+        <!-- Camera Section -->
+        <section class="camera-section">
+            <div class="video-container">
+                <video id="webcam" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+                <div id="statusOverlay" class="status-overlay">
+                    <div class="status-message">Initializing camera...</div>
+                </div>
+            </div>
+            
+            <div class="camera-controls">
+                <button id="analyzeBtn" class="btn-analyze" disabled>
+                    <span class="btn-icon">🔍</span>
+                    Analyze Symmetry
+                </button>
+                <button id="switchCameraBtn" class="btn-secondary" style="display: none;">
+                    <span class="btn-icon">🔄</span>
+                    Switch Camera
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="results-section" style="display: none;">
+            <h2 class="section-title">📊 Analysis Results</h2>
+            
+            <!-- Overall Score -->
+            <div class="score-card">
+                <div class="score-label">Overall Symmetry Score</div>
+                <div class="score-display">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="90" class="score-bg"></circle>
+                            <circle id="scoreProgress" cx="100" cy="100" r="90" class="score-progress"></circle>
+                        </svg>
+                        <div class="score-value">
+                            <span id="overallScore">0</span>
+                            <span class="score-percent">%</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="scoreRating" class="score-rating">Calculating...</div>
+            </div>
+
+            <!-- Regional Analysis -->
+            <div class="regional-analysis">
+                <h3 class="subsection-title">Regional Breakdown</h3>
+                <div class="region-grid">
+                    <div class="region-card" data-region="eyes">
+                        <div class="region-icon">👁️</div>
+                        <div class="region-name">Eyes</div>
+                        <div class="region-score" id="eyesScore">-</div>
+                        <div class="region-bar">
+                            <div class="region-bar-fill" id="eyesBar"></div>
+                        </div>
+                    </div>
+                    <div class="region-card" data-region="eyebrows">
+                        <div class="region-icon">〰️</div>
+                        <div class="region-name">Eyebrows</div>
+                        <div class="region-score" id="eyebrowsScore">-</div>
+                        <div class="region-bar">
+                            <div class="region-bar-fill" id="eyebrowsBar"></div>
+                        </div>
+                    </div>
+                    <div class="region-card" data-region="nose">
+                        <div class="region-icon">👃</div>
+                        <div class="region-name">Nose</div>
+                        <div class="region-score" id="noseScore">-</div>
+                        <div class="region-bar">
+                            <div class="region-bar-fill" id="noseBar"></div>
+                        </div>
+                    </div>
+                    <div class="region-card" data-region="mouth">
+                        <div class="region-icon">👄</div>
+                        <div class="region-name">Mouth</div>
+                        <div class="region-score" id="mouthScore">-</div>
+                        <div class="region-bar">
+                            <div class="region-bar-fill" id="mouthBar"></div>
+                        </div>
+                    </div>
+                    <div class="region-card" data-region="jaw">
+                        <div class="region-icon">🦴</div>
+                        <div class="region-name">Jaw</div>
+                        <div class="region-score" id="jawScore">-</div>
+                        <div class="region-bar">
+                            <div class="region-bar-fill" id="jawBar"></div>
+                        </div>
+                    </div>
+                    <div class="region-card" data-region="cheeks">
+                        <div class="region-icon">😊</div>
+                        <div class="region-name">Cheeks</div>
+                        <div class="region-score" id="cheeksScore">-</div>
+                        <div class="region-bar">
+                            <div class="region-bar-fill" id="cheeksBar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exercises Section -->
+        <section id="exercisesSection" class="exercises-section" style="display: none;">
+            <h2 class="section-title">💪 Recommended Exercises</h2>
+            <div class="exercises-intro">
+                <p>Based on your analysis, here are personalized exercises to help improve facial symmetry:</p>
+            </div>
+            <div id="exercisesList" class="exercises-grid"></div>
+        </section>
+
+        <!-- History Section -->
+        <section class="history-section">
+            <h2 class="section-title">📈 Progress Tracking</h2>
+            <div class="history-controls">
+                <button id="viewHistoryBtn" class="btn-secondary">
+                    <span class="btn-icon">📊</span>
+                    View History
+                </button>
+                <button id="exportDataBtn" class="btn-secondary">
+                    <span class="btn-icon">💾</span>
+                    Export Data
+                </button>
+                <button id="clearHistoryBtn" class="btn-secondary btn-danger">
+                    <span class="btn-icon">🗑️</span>
+                    Clear History
+                </button>
+            </div>
+            <div id="historyContent" class="history-content" style="display: none;">
+                <canvas id="progressChart"></canvas>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </section>
+
+        <!-- Educational Content -->
+        <section class="info-section">
+            <h2 class="section-title">ℹ️ About Facial Symmetry</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>What is Facial Symmetry?</h3>
+                    <p>Facial symmetry refers to the degree to which the left and right sides of your face mirror each other. Perfect symmetry is rare, and slight asymmetry is completely normal and natural.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Common Causes of Asymmetry</h3>
+                    <ul>
+                        <li>Genetics and natural development</li>
+                        <li>Sleeping position and habits</li>
+                        <li>Uneven muscle usage (chewing, expressions)</li>
+                        <li>Posture and head positioning</li>
+                        <li>Previous injuries or dental issues</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>How Exercises Help</h3>
+                    <p>Facial exercises can help strengthen weak muscles, improve muscle tone, and promote better facial balance. Consistency is key - practice daily for best results.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>Powered by MediaPipe Face Mesh | For informational purposes only</p>
+        </footer>
+    </div>
+
+    <!-- Exercise Detail Modal -->
+    <div id="exerciseModal" class="modal">
+        <div class="modal-content modal-large">
+            <button class="modal-close" id="closeExerciseModal">×</button>
+            <div id="exerciseDetail"></div>
+        </div>
+    </div>
+
+    <!-- Settings Icon (floating) -->
+    <button id="settingsBtn" class="settings-btn" title="Settings">⚙️</button>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeSettingsModal">×</button>
+            <h2>⚙️ Settings</h2>
+            <div class="settings-group">
+                <label for="sensitivitySlider">Analysis Sensitivity</label>
+                <input type="range" id="sensitivitySlider" min="1" max="10" value="5">
+                <span id="sensitivityValue">5</span>
+            </div>
+            <div class="settings-group">
+                <label>
+                    <input type="checkbox" id="showLandmarks" checked>
+                    Show Facial Landmarks
+                </label>
+            </div>
+            <div class="settings-group">
+                <label>
+                    <input type="checkbox" id="soundEnabled">
+                    Enable Sound Effects
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- MediaPipe and App Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="app.js"></script>
+</body>
+</html>
